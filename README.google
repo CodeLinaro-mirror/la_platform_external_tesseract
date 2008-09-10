@@ -1,0 +1,48 @@
+Tesseract Google README file
+[See README file for overall package information]
+
+
+The Tesseract Open Source OCR package is a lightweight package that we
+are in the process of integrating to a number of Google properties,
+including Picasa, Video, Enterprise, etc. While Tesseract is not (yet)
+as accurate as the best engines out there, it is far more customizable
+and runs in very little memory. Over time, we believe we will be able
+to reduce or completely eliminate our dependency over commercial OCR
+packages such as Abbyy FineReader.
+
+Note: Tesseract is currently English only. For more information on how
+to run quick experiments with it, see:
+
+    http:://wiki/twiki/bin/view/Main/OcrHowTo
+
+This code's open source location is sourceforge.net, but it is being
+maintained at Google by the ORCA/OCR Team - luc, rays, aguha, dsl and
+igork, but mostly rays. Due to this, the code here is likely to be
+newer than the code on SourceForge itself.
+
+Version number: TBA
+
+All the code except the Aspirin/MIGRAINES system is licensed under the
+Apache 2.0 license. The Aspirin/MIGRAINES system has its own license.
+Licenses are contained in each source file, and further licensing
+information can be found in the files README and/or COPYING.  The
+Aspirin/MIGRAINES license has been extracted from the source code and
+placed in the LICENSE text file.
+
+There are currently no private changes in this third_party/tesseract
+directory.  All private additional code will be checked in to
+//ocr/tesseract. Our current plan is that changes made in
+//third_party/tesseract will also be checked in to Source
+Forge. Therefore code in //third_party/tesseract must be kept strictly
+free of all dependencies on Google code. Currently the only external
+dependence is on //third_party/libtiff.
+
+
+-----------------
+
+Questions, comments, ideas? Please send email to:
+
+   Ray Smith <rays@google.com>
+   Luc Vincent <luc@google.com>
+   or to ocr-team@google.com
+
