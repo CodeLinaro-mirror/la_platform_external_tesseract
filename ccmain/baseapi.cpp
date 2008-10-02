@@ -54,6 +54,7 @@
 #include "tessout.h"
 #include "tface.h"
 #include "permute.h"
+#include "wordseg.h"
 #include "otsuthr.h"
 #include "osdetect.h"
 
@@ -84,6 +85,7 @@ TessBaseAPI::TessBaseAPI()
     output_file_(NULL),
     datapath_(NULL),
     language_(NULL),
+    page_seg_mode_(PSM_AUTO),
     rect_left_(0), rect_top_(0), rect_width_(0), rect_height_(0),
     image_width_(0), image_height_(0) {
 }
@@ -193,6 +195,11 @@ bool TessBaseAPI::ReadConfigFile(const char* filename) {
     tesseract_->read_variables(path.string());
   }
   return true;
+}
+
+// Set the current page segmentation mode. Defaults to PSM_AUTO.
+void TessBaseAPI::SetPageSegMode(PageSegMode mode) {
+  page_seg_mode_ = mode;
 }
 
 // Recognize a rectangle from an image and return the result as a string.
@@ -721,15 +728,43 @@ void TessBaseAPI::Threshold() {
 
 // Find lines from the image making the BLOCK_LIST.
 int TessBaseAPI::FindLines() {
-  // The following call creates a full-page block and then runs connected
-  // component analysis and text line creation.
   if (input_file_ == NULL)
     input_file_ = new STRING(kInputFile);
   if (tesseract_ == NULL) {
     tesseract_ = new Tesseract;
     tesseract_->InitAdaptiveClassifier();
   }
-  tesseract_->pgeditor_read_file(*input_file_, block_list_);
+  // Create a full-page block.
+  BLOCK_IT block_it(block_list_);
+  BLOCK* block = new BLOCK("", TRUE, 0, 0, 0, 0, image_width_, image_height_);
+  block_it.add_to_end(block);
+  // Run the connected component analysis.
+  TO_BLOCK_LIST land_blocks, port_blocks;
+  TBOX page_box;
+  find_components(block_list_, &land_blocks, &port_blocks, &page_box);
+  TO_BLOCK_IT to_block_it(&port_blocks);
+  TO_BLOCK* to_block = to_block_it.data();
+  if (page_seg_mode_ <= PSM_SINGLE_BLOCK || to_block->line_size < 2) {
+    // For now, AUTO, SINGLE_COLUMN and SINGLE_BLOCK all map to the
+    // old textord.
+    textord_page(page_box.topright(), block_list_, &land_blocks, &port_blocks,
+                 tesseract_);
+  } else {
+    // SINGLE_LINE, SINGLE_WORD and SINGLE_CHAR all need a single row.
+    float gradient = make_single_row(page_box.topright(),
+                                     to_block, &port_blocks);
+    if (page_seg_mode_ == PSM_SINGLE_LINE) {
+      // SINGLE_LINE uses the old word maker on the single line.
+      make_words(page_box.topright(), gradient, block_list_,
+                 &land_blocks, &port_blocks, tesseract_);
+    } else {
+      // SINGLE_WORD and SINGLE_CHAR cram all the blobs into a
+      // single word, and in SINGLE_CHAR mode, all the outlines
+      // go in a single blob.
+      make_single_word(page_seg_mode_ == PSM_SINGLE_CHAR,
+                       to_block->get_rows(), to_block->block->row_list());
+    }
+  }
   return 0;
 }
 
