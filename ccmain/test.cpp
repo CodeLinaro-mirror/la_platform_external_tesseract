@@ -69,7 +69,7 @@ int main(int argc, char **argv) {
 	api.SetImage((const unsigned char *)buffer, x, y, bpp, bpp*x); 
 
 	printf("set rectangle to cover entire image\n");
-	api.SetRectangle(0, 0, x, y);
+	api.SetRectangle(2, 2, 10, 10);
 
 	printf("set page seg mode to single character\n");
 	//api.SetPageSegMode(tesseract::PSM_AUTO);

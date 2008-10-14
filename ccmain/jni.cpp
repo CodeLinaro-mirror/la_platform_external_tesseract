@@ -103,8 +103,6 @@ void test_ocr(const char *infile, int x, int y, int bpp,
 	LOGI("set rectangle to cover entire image\n");
 	api.SetRectangle(0, 0, x, y);
 
-	LOGI("set page seg mode to single character\n");
-	api.SetPageSegMode(tesseract::PSM_SINGLE_CHAR);
 	LOGI("recognize\n");
 	char * text = api.GetUTF8Text();
 	if (tessedit_write_images) {
@@ -118,7 +116,7 @@ void test_ocr(const char *infile, int x, int y, int bpp,
 		fwrite(text, strlen(text), 1, fp);
 		fclose(fp);
 	}
-    else LOGI("could not write to output %s\n", outfile);
+	else LOGI("could not write to output %s\n", outfile);
 
 	int mean_confidence = api.MeanTextConf();
 	LOGI("mean confidence: %d\n", mean_confidence);
@@ -395,7 +393,6 @@ ocr_set_page_seg_mode(JNIEnv *env, jobject thiz, jint mode)
 {
     LOGV(__FUNCTION__);
     native_data_t *nat = get_native_data(env, thiz);
-    nat->api.SetPageSegMode((tesseract::PageSegMode)mode);
 }
 
 static void class_init(JNIEnv* env, jclass clazz) {
